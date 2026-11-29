@@ -7,11 +7,14 @@
 
   /* ==================== 1. CONFIGURATION ==================== */
   const APP_CONFIG = {
-    // Paste your deployed Google Apps Script Web App URL here:
+    // Deployed Google Apps Script Web App URL:
     APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzOd6Jwz9LNCZBky1500Gy-uzlvYu0AvoT0-JTeN59fS541VuLWFGAci7YtwqfSxZUBwg/exec",
 
+    // Network Timeout (milliseconds)
+    FETCH_TIMEOUT_MS: 25000,
+
     // Examination Rules & Scoring
-    PASS_THRESHOLD: 60, // Minimum percentage required to pass
+    PASS_THRESHOLD: 60,
     EXAM_MODES: {
       30: { minutes: 30, questions: 30, label: "30 Minutes" },
       60: { minutes: 60, questions: 60, label: "1 Hour (60 Minutes)" }
@@ -19,11 +22,10 @@
     TEST_TYPES: ["Live Exam", "Test Exam", "Class Test"],
     SESSIONS: ["Morning", "Afternoon", "Evening"],
 
-
     // Integrity Policies (Configurable)
     DISQUALIFY_ON_TAB_SWITCH: true,
     DISQUALIFY_ON_FULLSCREEN_EXIT: true,
-    FULLSCREEN_GRACE_MS: 500,      // Prevents false violations during initial fullscreen animation
+    FULLSCREEN_GRACE_MS: 500,
 
     // Media Paths
     IMAGE_FOLDER: "images/",
@@ -38,13 +40,6 @@
   };
 
   /* ==================== 2. QUESTION BANK (105 QUESTIONS) ==================== */
-  // Categories:
-  // - Computer Fundamentals
-  // - Windows
-  // - Internet & Web Browsing
-  // - Google Workspace
-  // - Microsoft Office
-  // - Visual Identification (18 Image-Based Questions)
   const QUESTION_BANK = [
     // ---------- A. INTERNET & WEB BROWSING ----------
     {
@@ -1588,17 +1583,16 @@
     disqualificationReason: "",
     autoSubmitted: false,
     sessionQuestions: [],
-    answers: {}, // { [questionIndex]: selectedOptionIndex }
+    answers: {},
     currentIndex: 0,
     startTimeMs: 0,
     endTimeMs: 0,
     timeTakenSeconds: 0,
     timerInterval: null,
 
-    // Inactivity & Integrity Tracking
+    // Integrity Tracking
     tabSwitchCount: 0,
     fullscreenExitCount: 0,
-   
 
     // Submission & Backend Results
     submissionInProgress: false,
@@ -1666,7 +1660,6 @@
     progressLabel: document.getElementById("progress-label"),
     progressPercent: document.getElementById("progress-percent"),
     progressFill: document.getElementById("progress-fill"),
-    
     timerDisplay: document.getElementById("timer-display"),
     submitBtn: document.getElementById("submit-exam-btn"),
     fsWarningBanner: document.getElementById("fullscreen-warning-banner"),
@@ -1890,6 +1883,16 @@
     );
   }
 
+  async function fetchWithTimeout(url, options = {}) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), APP_CONFIG.FETCH_TIMEOUT_MS);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function showScreen(name) {
     state.activeScreen = name;
     Object.keys(screens).forEach((key) => {
@@ -2008,7 +2011,6 @@
       ? "Ready! Clicking Start will enter fullscreen and begin your countdown."
       : "Complete all required fields above to enable the examination.";
 
-    // Live configuration summary
     el.summaryType.textContent = typeValid ? el.typeSelect.value : "Not selected";
     el.summarySession.textContent = sessionValid ? el.sessionSelect.value : "Not selected";
     el.summaryDuration.textContent = APP_CONFIG.EXAM_MODES[state.selectedMinutes].label;
@@ -2079,20 +2081,16 @@
     }
   }
 
- 
-
-  /* ==================== 10. EXAM LIFECYCLE ==================== */
+  /* ==================== 9. EXAM LIFECYCLE ==================== */
   function startExam(e) {
     if (e) e.preventDefault();
     if (!validateRegistration(true)) return;
 
-    // Lock candidate info
     state.studentName = normalizeDisplayName(el.studentNameInput.value);
     state.session = el.sessionSelect.value;
     state.testType = el.typeSelect.value;
     populateCurrentDateAndDay();
 
-    // Reset session state
     state.attemptId = generateAttemptId();
     state.sessionQuestions = buildRandomizedExamSet(state.selectedQuestionCount);
     state.answers = {};
@@ -2114,13 +2112,11 @@
     state.endTimeMs = state.startTimeMs + durationSeconds * 1000;
     state.timeTakenSeconds = 0;
 
-    // Update Exam Topbar metadata
     el.examTypeBadge.textContent = state.testType;
     el.examStudentMeta.textContent = `${state.studentName} • ${state.session} Session`;
     el.navDurationTag.textContent = `${state.selectedMinutes} Min`;
     el.fsWarningBanner.classList.add("hidden");
 
-    // Request Fullscreen directly from click gesture
     requestAppFullscreen()
       .then(() => {
         if (state.active && getFullscreenElement()) {
@@ -2131,7 +2127,7 @@
         if (state.active) {
           state.fullscreenArmed = false;
           el.fsWarningText.textContent =
-"Fullscreen mode was unavailable or declined by your browser. Tab-switching monitoring remains active.";
+            "Fullscreen mode was unavailable or declined by your browser. Tab-switching monitoring remains active.";
           el.fsWarningBanner.classList.remove("hidden");
         }
       });
@@ -2145,7 +2141,6 @@
     renderCurrentQuestion(false);
     updateProgressUI();
     startTimer();
-
   }
 
   function startTimer() {
@@ -2203,7 +2198,7 @@
     finalizeAndSubmitResults();
   }
 
-  /* ==================== 11. QUESTION RENDERING & NAVIGATION ==================== */
+  /* ==================== 10. QUESTION RENDERING & NAVIGATION ==================== */
   function getAnsweredCount() {
     return Object.keys(state.answers).length;
   }
@@ -2298,11 +2293,11 @@
   }
 
   function selectOption(optIdx) {
-  if (!state.active) return;
-  state.answers[state.currentIndex] = optIdx;
-  renderCurrentQuestion(false);
-  updateProgressUI();
-}
+    if (!state.active) return;
+    state.answers[state.currentIndex] = optIdx;
+    renderCurrentQuestion(false);
+    updateProgressUI();
+  }
 
   function renderNavigator() {
     el.navGrid.innerHTML = "";
@@ -2312,11 +2307,11 @@
       btn.className = "nav-cell";
       btn.textContent = String(idx + 1);
       btn.setAttribute("aria-label", `Go to question ${idx + 1}`);
-     btn.addEventListener("click", () => {
-  if (!state.active) return;
-  state.currentIndex = idx;
-  renderCurrentQuestion(true);
-});
+      btn.addEventListener("click", () => {
+        if (!state.active) return;
+        state.currentIndex = idx;
+        renderCurrentQuestion(true);
+      });
       el.navGrid.appendChild(btn);
     });
   }
@@ -2346,8 +2341,8 @@
   }
 
   function handleSubmitClick() {
-if (!state.active) return;  
-  const total = state.sessionQuestions.length;
+    if (!state.active) return;
+    const total = state.sessionQuestions.length;
     const answered = getAnsweredCount();
     const remaining = total - answered;
 
@@ -2387,7 +2382,7 @@ if (!state.active) return;
     );
   }
 
-  /* ==================== 12. SCORING, RESULTS & BACKEND SUBMISSION ==================== */
+  /* ==================== 11. SCORING, RESULTS & BACKEND SUBMISSION ==================== */
   function computeResults() {
     const total = state.sessionQuestions.length;
     let correct = 0;
@@ -2461,7 +2456,6 @@ if (!state.active) return;
   }
 
   function renderResultsBase(res) {
-    // Termination banner
     if (state.terminated) {
       el.terminationBanner.classList.remove("hidden");
       el.terminationTitle.textContent = "EXAMINATION DISQUALIFIED";
@@ -2470,11 +2464,9 @@ if (!state.active) return;
       el.terminationBanner.classList.add("hidden");
     }
 
-    // Hide achievement banner until backend confirms personal best / new leader
     el.achievementBanner.classList.add("hidden");
     el.achievementBanner.classList.remove("is-leader");
 
-    // Score ring
     const radius = 60;
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (res.percentage / 100) * circumference;
@@ -2486,7 +2478,6 @@ if (!state.active) return;
       el.scoreRingCircle.style.strokeDashoffset = `${offset}`;
     });
 
-    // Status badge & copy
     if (state.terminated) {
       el.resultStatusBadge.textContent = "FAILED / DISQUALIFIED";
       el.resultStatusBadge.className = "badge badge-danger";
@@ -2509,7 +2500,6 @@ if (!state.active) return;
         : `You scored ${res.percentage}%. Review the answer explanations below to improve on your next attempt.`;
     }
 
-    // Metadata pills
     el.resultMetaPills.innerHTML = [
       state.studentName,
       state.testType,
@@ -2520,14 +2510,12 @@ if (!state.active) return;
       .map((val) => `<span class="meta-pill">${escapeHtml(val)}</span>`)
       .join("");
 
-    // Core metrics
     el.metricScore.textContent = `${res.score} / ${res.total}`;
     el.metricCorrect.textContent = String(res.correct);
     el.metricIncorrect.textContent = String(res.incorrect);
     el.metricUnanswered.textContent = String(res.unanswered);
     el.metricTime.textContent = formatTimeMMSS(state.timeTakenSeconds);
 
-    // Standing defaults before backend responds
     el.studentRankBadge.textContent = "Rank —";
     el.personalBestValue.textContent = "Syncing...";
     el.studentAttemptCount.textContent = "Syncing...";
@@ -2558,8 +2546,7 @@ if (!state.active) return;
     setSyncBar("pending", "Saving examination record to Google Sheets...", false);
 
     try {
-      // Using text/plain avoids CORS preflight OPTIONS requests on Google Apps Script Web Apps
-      const response = await fetch(APP_CONFIG.APPS_SCRIPT_URL, {
+      const response = await fetchWithTimeout(APP_CONFIG.APPS_SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
@@ -2580,9 +2567,12 @@ if (!state.active) return;
       applyBackendResultToUI(data);
     } catch (err) {
       console.error("Submission error:", err);
+      const isTimeout = err && err.name === "AbortError";
       setSyncBar(
         "error",
-        "Could not reach Google Sheets. Check your internet connection or Web App URL and retry.",
+        isTimeout
+          ? "Submission timed out. Click Retry Submission to sync with Google Sheets."
+          : "Could not reach Google Sheets. Check your internet connection or Web App URL and retry.",
         true
       );
       el.topScorerName.textContent = "Unavailable offline";
@@ -2592,7 +2582,6 @@ if (!state.active) return;
   }
 
   function applyBackendResultToUI(data) {
-    // Student Standing
     if (data.studentStats) {
       el.personalBestValue.textContent = `${data.studentStats.highestScore} (${data.studentStats.highestPercentage}%)`;
       el.studentAttemptCount.textContent = `#${data.attemptNumber} (${state.testType})`;
@@ -2604,7 +2593,6 @@ if (!state.active) return;
         data.categoryRank === 1 ? "badge badge-gold" : "badge badge-accent";
     }
 
-    // Current Category Top Scorer
     if (data.topScorer) {
       el.topScorerName.textContent = data.topScorer.studentName;
       el.topScorerScore.textContent = `${data.topScorer.bestScore}/${data.topScorer.totalQuestions} (${data.topScorer.percentage}%)`;
@@ -2616,14 +2604,12 @@ if (!state.active) return;
       el.topScorerScore.textContent = "—";
     }
 
-    // Achievement Banner (New Leader vs Personal Best)
     if (!state.terminated && data.isNewCategoryLeader) {
       el.achievementBanner.classList.remove("hidden");
       el.achievementBanner.classList.add("is-leader");
       el.achievementTitle.textContent = "New #1 Leaderboard Leader!";
       el.achievementSub.textContent = `You now hold the highest score in ${state.testType} (${state.selectedMinutes} Min)!`;
 
-      // Trigger victory celebration video ONCE per unique attempt
       if (state.victoryPlayedForAttempt !== state.attemptId) {
         state.victoryPlayedForAttempt = state.attemptId;
         triggerVictoryCelebration();
@@ -2637,9 +2623,9 @@ if (!state.active) return;
     }
   }
 
-  /* ==================== 13. VICTORY CELEBRATION (winner.mp4 + CONFETTI) ==================== */
+  /* ==================== 12. VICTORY & FAIL ANIMATIONS ==================== */
   function triggerVictoryCelebration() {
-    closeFailAnimation(); // Ensures slow.mp4 and winner.mp4 never overlap
+    closeFailAnimation();
 
     const res = computeResults();
     el.victoryWinnerName.textContent = state.studentName;
@@ -2681,7 +2667,6 @@ if (!state.active) return;
     stopConfetti();
   }
 
-  /* ==================== 13B. FAIL ANIMATION (slow.mp4) ==================== */
   function triggerFailAnimation(res) {
     if (!el.failOverlay || !el.failVideo) return;
 
@@ -2692,7 +2677,6 @@ if (!state.active) return;
     el.failVideo.currentTime = 0;
     el.failVideo.muted = false;
 
-    // Graceful fallback: if slow.mp4 is missing or cannot play, close overlay silently
     el.failVideo.onerror = () => {
       closeFailAnimation();
     };
@@ -2703,7 +2687,6 @@ if (!state.active) return;
     const playPromise = el.failVideo.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
-        // If browser blocks autoplay with sound, retry muted so the animation still plays
         el.failVideo.muted = true;
         el.failVideo.play().catch(() => {});
       });
@@ -2775,7 +2758,7 @@ if (!state.active) return;
     }
   }
 
-  /* ==================== 14. ANSWER REVIEW ==================== */
+  /* ==================== 13. ANSWER REVIEW ==================== */
   function renderReview(filter = "all") {
     state.activeReviewFilter = filter;
     const res = computeResults();
@@ -2832,7 +2815,6 @@ if (!state.active) return;
       head.appendChild(statusBadge);
       card.appendChild(head);
 
-      // Show image in review if image-based question
       if (q.type === "image" && q.image) {
         const mediaWrap = document.createElement("div");
         mediaWrap.className = "review-media-wrap";
@@ -2898,7 +2880,7 @@ if (!state.active) return;
     }
   }
 
-  /* ==================== 15. LEADERBOARD (GOOGLE SHEETS INTEGRATION) ==================== */
+  /* ==================== 14. LEADERBOARD (GOOGLE SHEETS INTEGRATION) ==================== */
   async function fetchLeaderboardFromBackend(filters = {}) {
     if (!isBackendConfigured()) {
       return { configured: false, rows: [] };
@@ -2911,7 +2893,7 @@ if (!state.active) return;
       session: filters.session || "ALL"
     });
 
-    const res = await fetch(`${APP_CONFIG.APPS_SCRIPT_URL}?${params.toString()}`, {
+    const res = await fetchWithTimeout(`${APP_CONFIG.APPS_SCRIPT_URL}?${params.toString()}`, {
       method: "GET"
     });
 
@@ -3053,9 +3035,8 @@ if (!state.active) return;
     loadFullLeaderboard();
   }
 
- /* ==================== 16. EVENT LISTENERS & INITIALIZATION ==================== */
+  /* ==================== 15. EVENT LISTENERS & INITIALIZATION ==================== */
   function bindEvents() {
-    // Registration & Setup
     el.studentNameInput.addEventListener("input", () => validateRegistration(false));
     el.sessionSelect.addEventListener("change", () => validateRegistration(false));
     el.typeSelect.addEventListener("change", () => {
@@ -3081,7 +3062,6 @@ if (!state.active) return;
 
     el.regForm.addEventListener("submit", startExam);
 
-    // Leaderboard Open/Close/Refresh
     el.openLeaderboardBtn.addEventListener("click", () => openLeaderboardScreen("setup"));
     el.previewViewAllBtn.addEventListener("click", () => openLeaderboardScreen("setup"));
     el.refreshPreviewLbBtn.addEventListener("click", loadSetupPreviewLeaderboard);
@@ -3091,7 +3071,6 @@ if (!state.active) return;
       showScreen(state.previousScreenBeforeLeaderboard || "setup");
     });
 
-    // Leaderboard Filters
     el.lbTypeFilters.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-btn");
       if (!btn) return;
@@ -3114,7 +3093,6 @@ if (!state.active) return;
       loadFullLeaderboard();
     });
 
-    // Exam Controls
     el.retryFsBtn.addEventListener("click", () => {
       requestAppFullscreen()
         .then(() => {
@@ -3142,7 +3120,6 @@ if (!state.active) return;
 
     el.submitBtn.addEventListener("click", handleSubmitClick);
 
-    // Results & Review Controls
     el.retrySyncBtn.addEventListener("click", () => {
       if (state.lastPayload) submitResultToBackend(state.lastPayload);
     });
@@ -3170,12 +3147,10 @@ if (!state.active) return;
     el.closeVictoryBtn.addEventListener("click", closeVictoryCelebration);
     el.closeFailBtn.addEventListener("click", closeFailAnimation);
 
-    // Integrity Listeners
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Keyboard Shortcuts during Active Exam
     document.addEventListener("keydown", (e) => {
       if (!state.active || !el.modalBackdrop.classList.contains("hidden")) {
         return;

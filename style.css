@@ -896,49 +896,6 @@ code {
   gap: 10px;
 }
 
-.warnings-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.warnings-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--success);
-}
-
-.warnings-pill.warn-1 {
-  background: var(--warning-soft);
-  border-color: var(--warning-border);
-  color: var(--warning-text);
-}
-
-.warnings-pill.warn-1 .warnings-dot {
-  background: var(--warning);
-}
-
-.warnings-pill.warn-2,
-.warnings-pill.warn-3 {
-  background: var(--danger-soft);
-  border-color: var(--danger-border);
-  color: var(--danger-text);
-}
-
-.warnings-pill.warn-2 .warnings-dot,
-.warnings-pill.warn-3 .warnings-dot {
-  background: var(--danger);
-}
-
 .timer-pill {
   display: inline-flex;
   align-items: center;
@@ -1590,7 +1547,7 @@ code {
 
 .highlight-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
@@ -2084,54 +2041,7 @@ code {
   border: 1px solid var(--bronze-border);
 }
 
-/* ==================== 6. INACTIVITY WARNING OVERLAY ==================== */
-.overlay-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background: rgba(5, 7, 11, 0.82);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.inactivity-modal {
-  width: 100%;
-  max-width: 480px;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--warning-border);
-  border-radius: var(--radius-lg);
-  padding: 30px 28px;
-  text-align: center;
-  box-shadow: var(--shadow-modal);
-}
-
-.inactivity-modal.severity-2 {
-  border-color: var(--danger-border);
-}
-
-.inactivity-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--text-primary);
-  margin: 14px 0 10px;
-}
-
-.inactivity-text {
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-  margin-bottom: 24px;
-}
-
-.inactivity-actions {
-  display: flex;
-  justify-content: center;
-}
-
-/* ==================== 7. VICTORY CELEBRATION OVERLAY ==================== */
+/* ==================== 6. VICTORY CELEBRATION OVERLAY ==================== */
 .victory-backdrop {
   position: fixed;
   inset: 0;
@@ -2246,7 +2156,7 @@ code {
   color: var(--text-muted);
 }
 
-/* ==================== 7B. FAIL ANIMATION OVERLAY (slow.mp4) ==================== */
+/* ==================== 7. FAIL ANIMATION OVERLAY (slow.mp4) ==================== */
 .fail-backdrop {
   position: fixed;
   inset: 0;
@@ -2329,17 +2239,6 @@ code {
   object-fit: contain;
   display: block;
 }
-
-@media (max-width: 480px) {
-  .fail-card {
-    padding: 16px;
-  }
-
-  .fail-headline {
-    font-size: 1.2rem;
-  }
-}
-
 
 /* ==================== 8. STANDARD MODAL ==================== */
 .modal-backdrop {
@@ -2470,10 +2369,9 @@ code {
   }
 
   .highlight-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 
   .leaderboard-podium {
     grid-template-columns: 1fr;
@@ -2503,10 +2401,6 @@ code {
     gap: 6px;
   }
 
-  .warnings-pill {
-    display: none;
-  }
-
   .timer-pill {
     padding: 7px 10px;
     font-size: 0.92rem;
@@ -2531,12 +2425,17 @@ code {
     grid-template-columns: repeat(6, 1fr);
   }
 
-  .victory-card {
+  .victory-card,
+  .fail-card {
     padding: 18px;
   }
 
   .victory-headline {
     font-size: 1.3rem;
+  }
+
+  .fail-headline {
+    font-size: 1.2rem;
   }
 }
 
