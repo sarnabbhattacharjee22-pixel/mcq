@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,48 +8,680 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-
 <body>
 
-  <header class="topbar">
-    <div class="brand">STUDENT PORTAL</div>
+  <!-- ==================== 1. PRE-EXAM REGISTRATION & SETUP SCREEN ==================== -->
+  <section id="setup-screen" class="screen" aria-label="Examination Registration and Setup">
+    <div class="setup-wrapper">
+      <div class="setup-shell">
 
-    <div class="status">
-      <span class="dot"></span>
-      Under Maintenance
+        <!-- Top Navigation Strip -->
+        <header class="portal-bar">
+          <div class="portal-brand">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span class="brand-name">Computer Fundamentals Assessment Portal</span>
+          </div>
+          <div class="portal-actions">
+            <button type="button" id="open-leaderboard-btn" class="btn btn-secondary btn-sm">
+              <span class="btn-icon" aria-hidden="true">&#9733;</span>
+              View Leaderboard
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Setup Grid -->
+        <div class="setup-grid">
+
+          <!-- Left Column: Welcome + Registration + Configuration -->
+          <div class="setup-card">
+            <div class="setup-header">
+              <div class="setup-eyebrow">Standardized Examination System</div>
+              <h1 class="setup-title">Computer Fundamentals MCQ Examination</h1>
+              <p class="setup-subtitle">
+                Complete your candidate registration below to begin a randomized assessment covering Computer Fundamentals, Windows, Internet &amp; Web Browsing, Google Workspace, Microsoft Office, and Visual Identification.
+              </p>
+
+              <div class="setup-stats">
+                <div class="stat-pill">
+                  <div class="stat-pill-label">Question Bank</div>
+                  <div class="stat-pill-value" id="setup-bank-total">100+ Questions</div>
+                </div>
+                <div class="stat-pill">
+                  <div class="stat-pill-label">Exam Length</div>
+                  <div class="stat-pill-value" id="setup-selected-count">30 Questions</div>
+                </div>
+                <div class="stat-pill">
+                  <div class="stat-pill-label">Passing Score</div>
+                  <div class="stat-pill-value" id="setup-pass-threshold">60% Required</div>
+                </div>
+              </div>
+            </div>
+
+            <form id="registration-form" class="setup-body" novalidate>
+
+              <!-- Student Registration Fields -->
+              <div class="form-section">
+                <div class="section-label">1. Student Registration</div>
+
+                <div class="form-grid">
+                  <div class="form-field form-field-full">
+                    <label for="student-name" class="field-label">
+                      Student Full Name <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="student-name"
+                      name="studentName"
+                      class="field-input"
+                      placeholder="Enter your full name (e.g., Rahim Uddin)"
+                      autocomplete="name"
+                      maxlength="60"
+                      required
+                    />
+                    <span class="field-error hidden" id="student-name-error" role="alert">
+                      Please enter a valid student name (at least 2 letters).
+                    </span>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="exam-date-display" class="field-label">Examination Date &amp; Day</label>
+                    <div class="readonly-field" id="exam-date-wrapper" aria-live="polite">
+                      <span id="exam-day-display">Loading day...</span>
+                      <input type="hidden" id="exam-date-iso" name="examDateIso" value="" />
+                      <input type="hidden" id="exam-day-name" name="examDayName" value="" />
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="exam-session" class="field-label">
+                      Session <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <select id="exam-session" name="session" class="field-select" required>
+                      <option value="" selected disabled>Select session...</option>
+                      <option value="Morning">Morning</option>
+                      <option value="Afternoon">Afternoon</option>
+                      <option value="Evening">Evening</option>
+                    </select>
+                    <span class="field-error hidden" id="exam-session-error" role="alert">
+                      Please select your examination session.
+                    </span>
+                  </div>
+
+                  <div class="form-field form-field-full">
+                    <label for="exam-type" class="field-label">
+                      Test Type <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <select id="exam-type" name="testType" class="field-select" required>
+                      <option value="" selected disabled>Select test type...</option>
+                      <option value="Live Exam">Live Exam</option>
+                      <option value="Test Exam">Test Exam</option>
+                      <option value="Class Test">Class Test</option>
+                    </select>
+                    <span class="field-error hidden" id="exam-type-error" role="alert">
+                      Please select a test type.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Duration Selection -->
+              <div class="form-section">
+                <div class="section-label">2. Examination Duration &amp; Question Count</div>
+                <div class="duration-grid" role="radiogroup" aria-label="Examination Duration">
+                  <button
+                    type="button"
+                    class="duration-option selected"
+                    data-minutes="30"
+                    data-questions="30"
+                    aria-checked="true"
+                    role="radio"
+                  >
+                    <div>
+                      <div class="duration-title">30 Minutes</div>
+                      <div class="duration-desc">30 randomized questions &bull; 1 min/question</div>
+                    </div>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="duration-option"
+                    data-minutes="60"
+                    data-questions="60"
+                    aria-checked="false"
+                    role="radio"
+                  >
+                    <div>
+                      <div class="duration-title">1 Hour (60 Minutes)</div>
+                      <div class="duration-desc">60 randomized questions &bull; Comprehensive test</div>
+                    </div>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Configuration Summary Strip -->
+              <div class="config-summary" id="config-summary" aria-live="polite">
+                <div class="config-summary-item">
+                  <span class="config-key">Mode</span>
+                  <span class="config-val" id="summary-type">Not selected</span>
+                </div>
+                <div class="config-summary-item">
+                  <span class="config-key">Session</span>
+                  <span class="config-val" id="summary-session">Not selected</span>
+                </div>
+                <div class="config-summary-item">
+                  <span class="config-key">Duration</span>
+                  <span class="config-val" id="summary-duration">30 Minutes</span>
+                </div>
+                <div class="config-summary-item">
+                  <span class="config-key">Questions</span>
+                  <span class="config-val" id="summary-questions">30 MCQs</span>
+                </div>
+              </div>
+
+              <!-- Examination Rules -->
+              <div class="form-section">
+                <div class="section-label">3. Examination Rules &amp; Integrity Policy</div>
+                <div class="rules-box">
+                  <ul class="rules-list">
+                    <li>
+                      <span class="rule-bullet"></span>
+                      <span><strong>Randomized Assessment:</strong> Every attempt draws a unique set of questions (including image-based visual identification) and shuffles all answer choices.</span>
+                    </li>
+                    <li>
+                      <span class="rule-bullet"></span>
+                      <span><strong>Fullscreen &amp; Focus Monitoring:</strong> Switching tabs, minimizing the browser, or exiting fullscreen mode is monitored and can immediately disqualify your examination.</span>
+                    </li>
+                    <li>
+                      <span class="rule-bullet"></span>
+                      <span><strong>Submission &amp; Records:</strong> All questions must be answered before submitting unless time expires (auto-submit). Results and personal bests are logged to the central leaderboard.</span>
+                    </li>
+                  </ul>
+                  <p class="simulation-note">
+                    Notice: Browser-based fullscreen and focus checks are client-side proctoring aids and cannot detect external hardware or OS-level activity outside the browser.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Submit / Start CTA -->
+              <div class="setup-footer">
+                <span class="ready-hint" id="setup-form-hint">
+                  Complete all required fields above to enable the examination.
+                </span>
+                <button type="submit" id="start-exam-btn" class="btn btn-primary btn-lg" disabled>
+                  Start Examination
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Column: Live Leaderboard Preview -->
+          <aside class="setup-sidebar" aria-label="Leaderboard Preview">
+            <div class="preview-card">
+              <div class="preview-card-head">
+                <div>
+                  <div class="section-label" style="margin-bottom: 4px;">Top Performers</div>
+                  <div class="preview-category" id="preview-leaderboard-label">All Examinations</div>
+                </div>
+                <button type="button" id="refresh-preview-lb-btn" class="icon-btn" title="Refresh Leaderboard" aria-label="Refresh Leaderboard">
+                  &#8635;
+                </button>
+              </div>
+
+              <div id="preview-leaderboard-body" class="preview-lb-body">
+                <div class="preview-lb-state" id="preview-lb-loading">Loading rankings...</div>
+              </div>
+
+              <div class="preview-card-footer">
+                <button type="button" id="preview-view-all-btn" class="btn btn-secondary btn-block">
+                  Open Full Leaderboard
+                </button>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <section class="content">
+  <!-- ==================== 2. ACTIVE EXAMINATION SCREEN ==================== -->
+  <section id="exam-screen" class="screen hidden" aria-label="Active Examination">
+    <div class="exam-layout">
 
-      <p class="eyebrow">A little patience goes a long way</p>
+      <!-- Sticky Exam Header -->
+      <header class="exam-topbar">
+        <div class="topbar-left">
+          <span class="badge badge-accent" id="exam-type-badge">Live Exam</span>
+          <div class="topbar-meta-stack">
+            <div class="topbar-title">Computer Fundamentals MCQ</div>
+            <div class="topbar-submeta" id="exam-student-meta">Student &bull; Session</div>
+          </div>
+        </div>
 
-      <h1>
-        We're making<br />
-        things <span>better.</span>
-      </h1>
+        <div class="topbar-center">
+          <div class="progress-meta">
+            <span id="progress-label">0 of 30 Answered</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
 
-      <p class="description">
-        The website is currently undergoing updates and improvements.
-        We're working behind the scenes to get everything ready.
-        Please wait a little longer — access will be available soon.
-      </p>
+        <div class="topbar-right">
+          <div class="timer-pill" id="timer-display" aria-live="polite" title="Remaining Time">
+            <span>30:00</span>
+          </div>
+          <button type="button" id="submit-exam-btn" class="btn btn-primary">
+            Submit Exam
+          </button>
+        </div>
+      </header>
 
-      <div class="divider"></div>
-
-      <div class="bottom-message">
-        <p>Thank you for your patience and understanding.</p>
-        <p class="availability">Coming back soon</p>
+      <!-- Fullscreen Fallback Warning Banner -->
+      <div id="fullscreen-warning-banner" class="warning-banner hidden" role="alert">
+        <span id="fullscreen-warning-text">
+          Fullscreen mode could not be activated by your browser. Please remain on this tab—tab-switching monitoring remains active.
+        </span>
+        <button type="button" id="retry-fullscreen-btn" class="btn btn-secondary btn-sm">
+          Enable Fullscreen
+        </button>
       </div>
 
-    </section>
-  </main>
+      <!-- Main Exam Workspace -->
+      <main class="exam-main">
+        <div class="question-panel" id="question-panel">
+          <div class="question-header">
+            <div class="question-header-left">
+              <div class="question-counter" id="question-counter">Question 1 of 30</div>
+              <span class="badge badge-neutral" id="question-category-badge">Computer Fundamentals</span>
+            </div>
+            <span class="badge badge-neutral" id="question-status-badge">Unanswered</span>
+          </div>
 
-  <footer>
-    <span>Student Portal</span>
-    <span>Website temporarily unavailable</span>
-  </footer>
+          <div class="question-body" id="question-body">
+            <!-- Image-Based Question Media Container -->
+            <div id="question-media-wrap" class="question-media-wrap hidden">
+              <div class="question-image-frame">
+                <img
+                  id="question-image"
+                  class="question-image"
+                  src=""
+                  alt="Visual reference for this examination question"
+                />
+                <div id="question-image-fallback" class="question-image-fallback hidden" role="status">
+                  <div class="fallback-icon" aria-hidden="true">&#128444;</div>
+                  <div class="fallback-title">Image Asset Unavailable</div>
+                  <div class="fallback-path" id="question-image-fallback-text">
+                    Could not load visual reference.
+                  </div>
+                </div>
+              </div>
+              <div id="question-image-caption" class="question-image-caption hidden"></div>
+            </div>
+
+            <h2 class="question-text" id="question-text"></h2>
+            <div class="options-list" id="options-container" role="radiogroup" aria-label="Answer choices"></div>
+          </div>
+
+          <div class="question-footer">
+            <button type="button" id="prev-btn" class="btn btn-secondary">
+              &larr; Previous
+            </button>
+            <span class="keyboard-hint" aria-hidden="true">Keys: A–D to answer &bull; &larr;/&rarr; to navigate</span>
+            <button type="button" id="next-btn" class="btn btn-primary">
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Navigator Sidebar -->
+        <aside class="navigator-panel" aria-label="Question Navigator">
+          <div class="nav-header">
+            <div class="nav-title">Question Navigator</div>
+            <span class="nav-duration-tag" id="nav-duration-tag">30 Min</span>
+          </div>
+
+          <div class="nav-summary">
+            <div class="nav-stat">
+              <div class="nav-stat-num" id="nav-answered-count">0</div>
+              <div class="nav-stat-label">Answered</div>
+            </div>
+            <div class="nav-stat">
+              <div class="nav-stat-num" id="nav-remaining-count">30</div>
+              <div class="nav-stat-label">Remaining</div>
+            </div>
+          </div>
+
+          <div class="nav-grid" id="nav-grid"></div>
+
+          <div class="nav-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-current"></span>Current</span>
+            <span class="legend-item"><span class="legend-swatch swatch-answered"></span>Answered</span>
+            <span class="legend-item"><span class="legend-swatch swatch-unanswered"></span>Unanswered</span>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== 3. EXAMINATION RESULTS SCREEN ==================== -->
+  <section id="results-screen" class="screen hidden" aria-label="Examination Results">
+    <div class="results-wrapper">
+      <div class="results-card" id="results-card">
+
+        <!-- Database Sync Status Bar -->
+        <div id="sync-status-bar" class="sync-bar sync-pending" role="status" aria-live="polite">
+          <div class="sync-bar-left">
+            <span class="sync-spinner" id="sync-spinner" aria-hidden="true"></span>
+            <span id="sync-status-text">Submitting examination record to database...</span>
+          </div>
+          <button type="button" id="retry-sync-btn" class="btn btn-secondary btn-sm hidden">
+            Retry Submission
+          </button>
+        </div>
+
+        <!-- Disqualification / Termination Banner -->
+        <div id="termination-banner" class="termination-banner hidden" role="alert">
+          <div class="termination-title" id="termination-title">EXAMINATION DISQUALIFIED</div>
+          <div class="termination-msg" id="termination-reason-text">
+            Your examination was terminated due to a violation of the examination rules.
+          </div>
+        </div>
+
+        <!-- Personal Best / New Leader Achievement Banner -->
+        <div id="achievement-banner" class="achievement-banner hidden" role="status">
+          <span class="achievement-icon" aria-hidden="true">&#127942;</span>
+          <div>
+            <div class="achievement-title" id="achievement-title">New Personal Best!</div>
+            <div class="achievement-sub" id="achievement-sub">You beat your previous highest score.</div>
+          </div>
+        </div>
+
+        <!-- Hero Score Ring + Summary -->
+        <div class="results-hero">
+          <div class="score-ring-wrap">
+            <svg class="score-ring-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+              <circle class="ring-progress" id="score-ring-circle" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <div class="score-ring-center">
+              <div class="score-percent" id="result-percent">0%</div>
+              <div class="score-sub">Score</div>
+            </div>
+          </div>
+
+          <div class="results-status-block">
+            <span class="badge" id="result-status-badge">PASS</span>
+            <h1 id="result-headline">Examination Complete</h1>
+            <p id="result-subtext"></p>
+            <div class="result-meta-pills" id="result-meta-pills"></div>
+          </div>
+        </div>
+
+        <!-- Core Metrics Grid -->
+        <div class="results-metrics">
+          <div class="metric-box">
+            <div class="metric-label">Score</div>
+            <div class="metric-val" id="metric-score">0 / 30</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Correct</div>
+            <div class="metric-val green" id="metric-correct">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Incorrect</div>
+            <div class="metric-val red" id="metric-incorrect">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Unanswered</div>
+            <div class="metric-val amber" id="metric-unanswered">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Time Taken</div>
+            <div class="metric-val" id="metric-time">00:00</div>
+          </div>
+        </div>
+
+        <!-- Personal Record & Current Top Scorer Comparison -->
+        <div class="results-highlights">
+          <!-- Student Personal Record Card -->
+          <div class="highlight-card" id="student-record-card">
+            <div class="highlight-head">
+              <span class="section-label" style="margin-bottom: 0;">Your Standing</span>
+              <span class="badge badge-neutral" id="student-rank-badge">Rank —</span>
+            </div>
+            <div class="highlight-grid">
+              <div class="highlight-item">
+                <div class="highlight-label">Personal Best</div>
+                <div class="highlight-value" id="personal-best-value">—</div>
+              </div>
+              <div class="highlight-item">
+                <div class="highlight-label">Attempt # (This Type)</div>
+                <div class="highlight-value" id="student-attempt-count">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Top Scorer Card -->
+          <div class="highlight-card highlight-card-leader" id="top-scorer-card">
+            <div class="highlight-head">
+              <span class="section-label" style="margin-bottom: 0;">Current Category Leader</span>
+              <span class="badge badge-accent" id="top-scorer-category">Live Exam &bull; 30 Min</span>
+            </div>
+            <div class="top-scorer-body" id="top-scorer-body">
+              <div class="top-scorer-name" id="top-scorer-name">Loading leader...</div>
+              <div class="top-scorer-meta">
+                <span class="top-scorer-score" id="top-scorer-score">—</span>
+                <span class="top-scorer-date" id="top-scorer-date"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Action Footer -->
+        <div class="results-actions">
+          <div class="results-actions-left">
+            <button type="button" id="retake-exam-btn" class="btn btn-secondary">
+              Start New Examination
+            </button>
+            <button type="button" id="results-leaderboard-btn" class="btn btn-secondary">
+              View Leaderboard
+            </button>
+          </div>
+          <button type="button" id="review-answers-btn" class="btn btn-primary">
+            Review All Answers
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. ANSWER REVIEW SCREEN ==================== -->
+  <section id="review-screen" class="screen hidden" aria-label="Answer Review">
+    <div class="review-layout">
+      <div class="review-topbar">
+        <div>
+          <div class="review-heading">Answer Review</div>
+          <div class="review-subtitle" id="review-subtitle">
+            Displayed in the exact order presented during your examination
+          </div>
+        </div>
+        <button type="button" id="back-to-results-btn" class="btn btn-secondary">
+          &larr; Return to Results Summary
+        </button>
+      </div>
+
+      <div class="filter-bar" id="review-filters">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="correct">Correct</button>
+        <button type="button" class="filter-btn" data-filter="incorrect">Incorrect</button>
+        <button type="button" class="filter-btn" data-filter="unanswered">Unanswered</button>
+      </div>
+
+      <div class="review-list" id="review-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. DEDICATED LEADERBOARD SCREEN ==================== -->
+  <section id="leaderboard-screen" class="screen hidden" aria-label="Examination Leaderboard">
+    <div class="leaderboard-layout">
+      <header class="leaderboard-topbar">
+        <div>
+          <div class="setup-eyebrow" style="margin-bottom: 4px;">Live Rankings</div>
+          <h1 class="leaderboard-heading">Examination Leaderboard</h1>
+        </div>
+        <div class="leaderboard-topbar-actions">
+          <button type="button" id="refresh-leaderboard-btn" class="btn btn-secondary btn-sm">
+            &#8635; Refresh
+          </button>
+          <button type="button" id="leaderboard-back-btn" class="btn btn-primary btn-sm">
+            &larr; Back
+          </button>
+        </div>
+      </header>
+
+      <!-- Leaderboard Filters -->
+      <div class="leaderboard-controls">
+        <div class="filter-bar" id="lb-type-filters" role="tablist" aria-label="Filter by Test Type">
+          <button type="button" class="filter-btn active" data-type="ALL" role="tab" aria-selected="true">All Tests</button>
+          <button type="button" class="filter-btn" data-type="Live Exam" role="tab" aria-selected="false">Live Exam</button>
+          <button type="button" class="filter-btn" data-type="Test Exam" role="tab" aria-selected="false">Test Exam</button>
+          <button type="button" class="filter-btn" data-type="Class Test" role="tab" aria-selected="false">Class Test</button>
+        </div>
+
+        <div class="lb-select-group">
+          <select id="lb-duration-filter" class="field-select field-select-sm" aria-label="Filter by Duration">
+            <option value="ALL">All Durations</option>
+            <option value="30">30 Minutes (30 Qs)</option>
+            <option value="60">60 Minutes (60 Qs)</option>
+          </select>
+
+          <select id="lb-session-filter" class="field-select field-select-sm" aria-label="Filter by Session">
+            <option value="ALL">All Sessions</option>
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <div id="leaderboard-podium" class="leaderboard-podium hidden" aria-label="Top Three Performers">
+        <div class="podium-card podium-second" id="podium-2"></div>
+        <div class="podium-card podium-first" id="podium-1"></div>
+        <div class="podium-card podium-third" id="podium-3"></div>
+      </div>
+
+      <!-- Rankings Table -->
+      <div class="leaderboard-table-card">
+        <div id="leaderboard-status" class="leaderboard-status hidden" role="status">
+          Loading leaderboard from Google Sheets...
+        </div>
+
+        <div class="table-scroll" id="leaderboard-table-wrap">
+          <table class="leaderboard-table" id="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Student Name</th>
+                <th>Best Score</th>
+                <th>Percentage</th>
+                <th>Test Type</th>
+                <th>Duration</th>
+                <th>Date Achieved</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. VICTORY CELEBRATION OVERLAY (NEW #1 LEADER) ==================== -->
+  <div id="victory-overlay" class="victory-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-headline">
+    <canvas id="victory-confetti-canvas" class="victory-confetti-canvas" aria-hidden="true"></canvas>
+    <div class="victory-card" id="victory-card">
+      <div class="victory-header">
+        <span class="badge badge-success">New #1 Leaderboard Leader</span>
+        <button type="button" id="close-victory-btn" class="btn btn-secondary btn-sm">
+          Close Celebration &times;
+        </button>
+      </div>
+
+      <div class="victory-info">
+        <h2 class="victory-headline" id="victory-headline">Congratulations, Champion!</h2>
+        <div class="victory-winner-meta">
+          <span class="victory-winner-name" id="victory-winner-name">Student Name</span>
+          <span class="victory-dot" aria-hidden="true">&bull;</span>
+          <span class="victory-winner-score" id="victory-winner-score">100%</span>
+          <span class="victory-dot" aria-hidden="true">&bull;</span>
+          <span class="victory-winner-category" id="victory-winner-category">Live Exam (30 Min)</span>
+        </div>
+      </div>
+
+      <div class="victory-media-wrap">
+        <video
+          id="victory-video"
+          class="victory-video"
+          src="assets/winner.mp4"
+          playsinline
+          controls
+          preload="metadata"
+        ></video>
+        <div id="victory-video-fallback" class="victory-video-fallback hidden">
+          <div class="victory-trophy" aria-hidden="true">&#127942;</div>
+          <p>You claimed the #1 spot on the leaderboard!</p>
+          <span class="victory-fallback-note">(Place your celebration video at <code>assets/winner.mp4</code> to play it here.)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. FAIL ANIMATION OVERLAY (SCORE < 60%) ==================== -->
+  <div id="fail-overlay" class="fail-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fail-headline">
+    <div class="fail-card" id="fail-card">
+      <div class="fail-header">
+        <span class="badge badge-danger">Score Below 60%</span>
+        <button type="button" id="close-fail-btn" class="btn btn-secondary btn-sm">
+          View Results &times;
+        </button>
+      </div>
+
+      <div class="fail-info">
+        <h2 class="fail-headline" id="fail-headline">Keep Practicing!</h2>
+        <div class="fail-student-meta">
+          <span class="fail-student-name" id="fail-student-name">Student Name</span>
+          <span aria-hidden="true">&bull;</span>
+          <span class="fail-student-score" id="fail-student-score">0%</span>
+        </div>
+      </div>
+
+      <div class="fail-media-wrap">
+        <video
+          id="fail-video"
+          class="fail-video"
+          src="assets/slow.mp4"
+          playsinline
+          controls
+          preload="metadata"
+        ></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. CONFIRMATION & ALERT MODAL ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box" id="modal-box">
+      <h3 class="modal-title" id="modal-title"></h3>
+      <p class="modal-text" id="modal-text"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
 
 </body>
 </html>
